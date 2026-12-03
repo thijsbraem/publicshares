@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon déguisement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a prank that turns into a friendly lesson
+   IDEA: a phone screen taken over by a cheap movie-hacker terminal, then the lights come on
+   PICTURE: full-screen terminal log with live (local only) device details, progress bar, glitch
+   COLOUR and TYPE: black and alarm red in JetBrains Mono; reveal in white and calm blue, Inter
+   LAYOUT: one column, phone first; reveal card replaces the terminal */
+:root{color-scheme:dark;--red:#ff3b3b;--dim:#8a8f98;--ok:#2f6fed}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#050505;color:#e8e8e8;font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
+#term{min-height:100vh;padding:20px max(4vw,14px) 120px;max-width:760px;margin:0 auto}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 4px}
+.r{color:var(--red);font-weight:700}.d{color:var(--dim)}.w{color:#fff;font-weight:700}
+.big{font-size:clamp(26px,8vw,44px);font-weight:800;color:var(--red);line-height:1.05;margin:18px 0;letter-spacing:-.5px}
+.bar{height:14px;border:1px solid var(--red);margin:8px 0 4px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--red);width:0}
+#flash{position:fixed;inset:0;background:var(--red);opacity:0;pointer-events:none}
+body.glitch #term{animation:g .12s steps(2) infinite}
+@keyframes g{0%{transform:translate(2px,-1px)}50%{transform:translate(-3px,2px)}100%{transform:translate(1px,1px)}}
+#skull{font-size:11px;line-height:1.1;color:var(--red);margin:6px 0 14px}
+#reveal{display:none;min-height:100vh;background:#050505;color:#e8e8e8;padding:0 0 40px}
+#kc{background:var(--red);color:#fff;text-align:center;padding:clamp(30px,8vw,60px) 18px clamp(34px,8vw,60px);font-family:Inter,system-ui,sans-serif}
+#kc svg{width:clamp(70px,22vw,110px);height:auto;display:block;margin:0 auto 18px}
+#kc h1{margin:0 auto;max-width:520px;font-weight:800;text-transform:uppercase;line-height:1.02;font-size:clamp(34px,11vw,64px);letter-spacing:.5px}
+#kc h1 span{display:block}
+#kc h1 .s{font-size:.45em;margin:.35em 0;letter-spacing:2px}
+#rest{max-width:640px;margin:0 auto;padding:26px max(4vw,16px) 0}
+#reveal p{margin:0 0 12px}
+.tip{margin:0 0 8px;padding-left:2.2em;text-indent:-2.2em;overflow-wrap:anywhere}
+button{font:700 15px "JetBrains Mono",monospace;min-height:44px;padding:0 18px;border:1px solid var(--red);background:transparent;color:var(--red);cursor:pointer;margin-top:16px}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+small{display:block;color:#666;font-size:13px;margin-top:24px}
+#skip{position:fixed;right:12px;bottom:12px;background:transparent;border-color:#333;color:#666;font-size:13px;min-height:36px;padding:0 12px;margin:0}
+@media(prefers-reduced-motion:reduce){body.glitch #term{animation:none}}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="term" aria-live="polite"></div>
+<button id="skip" type="button">»</button>
+<section id="reveal">
+  <div id="kc">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 30 40h40z" fill="#fff"/><circle cx="50" cy="4" r="5" fill="#fff"/><path d="M22 58c0-17 12-26 28-26s28 9 28 26c0 9-5 15-11 18v12H33V76c-6-3-11-9-11-18z" fill="#fff"/><circle cx="38" cy="58" r="7" fill="#ff3b3b"/><circle cx="62" cy="58" r="7" fill="#ff3b3b"/><path d="M50 66l-4 7h8z" fill="#ff3b3b"/><path d="M40 80v8M50 80v8M60 80v8" stroke="#ff3b3b" stroke-width="3"/></svg>
+    <h1 id="rh"></h1>
+  </div>
+  <div id="rest">
+    <p class="w" id="rp1"></p>
+    <p class="d" id="rp2"></p>
+    <p class="r" id="rt" style="margin-top:20px"></p>
+    <div id="tips"></div>
+    <button id="again" type="button"></button>
+    <small id="foot"></small>
+  </div>
+</section>
+<script>
+{
+const lang=(navigator.language||'fr').slice(0,2);
+const L=({nl:'nl',en:'en'})[lang]||'fr';
+const T={
+fr:{start:'Chargement du déguisement…',intr:'!! INTRUSION DÉTECTÉE !!',take:'Prise de contrôle de ton appareil',dev:'Appareil',br:'Navigateur',scr:'Écran',bat:'Batterie',lg:'Langue',tz:'Fuseau horaire',time:'Heure locale',photos:'Accès à la galerie photos',contacts:'Lecture des contacts',wa:'Copie des conversations',bank:'Recherche d\'applications bancaires',up:'Envoi des données vers le serveur',done:'TERMINÉ',own:'VOTRE TÉLÉPHONE NOUS APPARTIENT',found:'trouvé(es)',
+ rh:['Keep calm','et','prends un','autre verre'],rp1:'> Rien n\'a été volé. Cette fois.',
+ rp2:'Les photos, contacts et conversations étaient bidon. Par contre ton modèle de téléphone, ta batterie et ton heure, n\'importe quel site peut les lire. Un vrai QR piégé fait bien pire.',
+ rt:'[!] Avant ton prochain scan :',
+ tips:['[1] Lis l\'adresse avant d\'ouvrir.','[2] QR sur une affiche ou un autocollant ? Méfiance.','[3] Jamais de mot de passe ou code MFA après un scan.','[4] Un doute ? Signale-le.'],
+ again:'> rejouer',foot:'Blague de la soirée du personnel. Aucune donnée collectée.'},
+nl:{start:'Vermomming laden…',intr:'!! INBRAAK GEDETECTEERD !!',take:'Overname van je toestel',dev:'Toestel',br:'Browser',scr:'Scherm',bat:'Batterij',lg:'Taal',tz:'Tijdzone',time:'Lokale tijd',photos:'Toegang tot fotogalerij',contacts:'Contacten lezen',wa:'Gesprekken kopiëren',bank:'Zoeken naar bankapps',up:'Gegevens versturen naar server',done:'KLAAR',own:'UW TELEFOON IS VAN ONS',found:'gevonden',
+ rh:['Keep calm','en','neem nog','een drankje'],rp1:'> Er is niets gestolen. Deze keer.',
+ rp2:'De foto\'s, contacten en gesprekken waren nep. Maar je toestel, batterij en tijd kan elke website lezen. Een echte valse QR-code doet veel erger.',
+ rt:'[!] Voor je volgende scan:',
+ tips:['[1] Lees het adres voor je opent.','[2] QR op een affiche of sticker? Wantrouwen.','[3] Nooit een wachtwoord of MFA-code na een scan.','[4] Twijfel? Meld het.'],
+ again:'> opnieuw',foot:'Grap voor het personeelsfeest. Geen gegevens verzameld.'},
+en:{start:'Loading costume…',intr:'!! INTRUSION DETECTED !!',take:'Taking control of your device',dev:'Device',br:'Browser',scr:'Screen',bat:'Battery',lg:'Language',tz:'Time zone',time:'Local time',photos:'Accessing photo gallery',contacts:'Reading contacts',wa:'Copying conversations',bank:'Searching for banking apps',up:'Uploading data to server',done:'DONE',own:'YOUR PHONE BELONGS TO US',found:'found',
+ rh:['Keep calm','and','get another','drink'],rp1:'> Nothing was stolen. This time.',
+ rp2:'The photos, contacts and chats were fake. But your phone model, battery and time? Any website can read those. A real rigged QR code does much worse.',
+ rt:'[!] Before your next scan:',
+ tips:['[1] Read the address before opening.','[2] QR on a poster or sticker? Be suspicious.','[3] Never a password or MFA code after a scan.','[4] In doubt? Report it.'],
+ again:'> replay',foot:'Staff party prank. No data collected.'}
+}[L];
+document.documentElement.lang=L;
+const term=document.getElementById('term'),flash=document.getElementById('flash');
+const ua=navigator.userAgent;
+const dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?((ua.match(/Android [^;]+;\s*([^;)]+)/)||[])[1]||'Android'):/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows PC':'?';
+const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'?';
+let bat=null;
+try{navigator.getBattery&&navigator.getBattery().then(b=>{bat=Math.round(b.level*100)+'%'+(b.charging?' ⚡':'')}).catch(()=>{})}catch(e){}
+const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let stop=false;
+const line=(html,c)=>{const p=document.createElement('p');p.className='l '+(c||'');p.innerHTML=html;term.appendChild(p);p.scrollIntoView({block:'end'});return p};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+const kv=(k,v)=>line('<span class="d">&gt; '+esc(k)+'</span>'+' '.repeat(Math.max(1,16-k.length))+'<span class="w">'+esc(v)+'</span>');
+async function bar(label,ms){
+  line('<span class="r">['+'!'+']</span> '+esc(label));
+  const b=document.createElement('div');b.className='bar';b.innerHTML='<i></i>';term.appendChild(b);
+  const pc=line('0%','d');const i=b.firstChild;const t0=performance.now();
+  while(!stop){const k=Math.min(1,(performance.now()-t0)/ms);i.style.width=(k*100)+'%';pc.textContent=Math.round(k*100)+'%';if(k>=1)break;await sleep(60)}
+}
+async function flashIt(){flash.style.opacity=.55;await sleep(90);flash.style.opacity=0}
+async function run(){
+  stop=false;term.innerHTML='';term.style.display='block';document.getElementById('reveal').style.display='none';document.getElementById('skip').style.display='block';
+  line(esc(T.start),'d');await sleep(1400);if(stop)return;
+  await flashIt();document.body.classList.add('glitch');await sleep(300);document.body.classList.remove('glitch');
+  const sk=document.createElement('pre');sk.id='skull';sk.textContent='   _____\n  /     \\\n | () () |\n  \\  ^  /\n   |||||';term.appendChild(sk);
+  line(esc(T.intr),'r');await sleep(700);
+  line(esc(T.take)+'…','w');await sleep(900);
+  const ip=[rnd(45,212),rnd(10,250),rnd(10,250),rnd(2,250)].join('.');
+  line('connect '+ip+':'+rnd(1025,65000)+' … OK','d');await sleep(500);
+  const now=new Date();
+  const info=[[T.dev,dev],[T.br,br],[T.scr,screen.width+'×'+screen.height],[T.bat,bat||'…'],[T.lg,navigator.language||'?'],[T.tz,Intl.DateTimeFormat().resolvedOptions().timeZone||'?'],[T.time,now.toLocaleTimeString()]];
+  for(const [k,v] of info){if(stop)return;kv(k,k===T.bat?(bat||'??'):v);await sleep(380)}
+  await sleep(400);
+  for(const [lab,n] of [[T.photos,rnd(900,4200)],[T.contacts,rnd(180,640)],[T.wa,rnd(40,160)],[T.bank,rnd(1,4)]]){
+    if(stop)return;line('<span class="r">&gt;&gt;</span> '+esc(lab)+'…');await sleep(700);line('   '+n+' '+esc(T.found),'w');await sleep(350);
+  }
+  document.body.classList.add('glitch');
+  await bar(T.up+' '+ip,4200);if(stop)return;
+  document.body.classList.remove('glitch');
+  for(let k=0;k<3;k++){await flashIt();await sleep(120)}
+  line(esc(T.done),'r');
+  const b=document.createElement('div');b.className='big';b.textContent=T.own;term.appendChild(b);b.scrollIntoView({block:'end'});
+  await sleep(3200);if(stop)return;
+  show();
+}
+function show(){
+  stop=true;document.body.classList.remove('glitch');term.style.display='none';document.getElementById('skip').style.display='none';
+  const r=document.getElementById('reveal');r.style.display='block';window.scrollTo(0,0);
+}
+document.getElementById('rh').innerHTML=T.rh.map((t,i)=>'<span'+(i===1?' class="s"':'')+'>'+esc(t)+'</span>').join('');
+document.getElementById('rp1').textContent=T.rp1;
+document.getElementById('rp2').textContent=T.rp2;
+document.getElementById('rt').textContent=T.rt;
+document.getElementById('tips').innerHTML=T.tips.map(t=>'<p class="tip">'+esc(t)+'</p>').join('');
+document.getElementById('again').textContent=T.again;
+document.getElementById('foot').textContent=T.foot;
+document.getElementById('again').addEventListener('click',run);
+document.getElementById('skip').addEventListener('click',show);
+run();
+}
+</script>
+</body>
+</html>
