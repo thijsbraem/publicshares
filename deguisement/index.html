@@ -2,51 +2,84 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>Mon déguisement</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a prank that turns into a friendly lesson
-   IDEA: a phone screen taken over by a cheap movie-hacker terminal, then the lights come on
-   PICTURE: full-screen terminal log with live (local only) device details, progress bar, glitch
-   COLOUR and TYPE: black and alarm red in JetBrains Mono; reveal in white and calm blue, Inter
-   LAYOUT: one column, phone first; reveal card replaces the terminal */
-:root{color-scheme:dark;--red:#ff3b3b;--dim:#8a8f98;--ok:#2f6fed}
+:root{--red:#ff3b3b;--dim:#8a8f98}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:#050505;color:#e8e8e8;font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
-#term{min-height:100vh;padding:20px max(4vw,14px) 120px;max-width:760px;margin:0 auto}
-.l{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 4px}
-.r{color:var(--red);font-weight:700}.d{color:var(--dim)}.w{color:#fff;font-weight:700}
-.big{font-size:clamp(26px,8vw,44px);font-weight:800;color:var(--red);line-height:1.05;margin:18px 0;letter-spacing:-.5px}
-.bar{height:14px;border:1px solid var(--red);margin:8px 0 4px;position:relative}
+html,body{margin:0;min-height:100%}
+body{background:#fff;color:#16181c;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.scr{display:none;min-height:100vh;min-height:100dvh}
+.on{display:block}
+/* landing */
+#land{padding:max(28px,env(safe-area-inset-top)) 20px 40px;max-width:480px;margin:0 auto}
+#land h1{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:800}
+#land .sub{color:#5b6270;margin:0 0 20px}
+.pic{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#3a2a5c,#b8476a 55%,#f0a35e)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;filter:blur(14px);transform:scale(1.15)}
+.lock{position:absolute;inset:auto 0 0 0;padding:18px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));font-weight:600;display:flex;gap:10px;align-items:center}
+.lock svg{filter:none;position:static;width:22px;height:22px;transform:none}
+.cta{display:block;width:100%;margin-top:18px;min-height:52px;border:0;border-radius:14px;background:#16181c;color:#fff;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}
+.likes{color:#5b6270;font-size:14px;margin-top:12px;text-align:center}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:24px}
+#dlg.show{display:flex}
+#dlg .box{background:#fff;border-radius:16px;max-width:320px;width:100%;overflow:hidden;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#dlg p{margin:0;padding:20px 18px 16px;font-size:15px}
+#dlg b{display:block;font-size:16px;margin-bottom:6px}
+#dlg .bt{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e3e5e8}
+#dlg button{min-height:48px;border:0;background:none;font:600 16px Inter,system-ui,sans-serif;color:#2463eb;cursor:pointer}
+#dlg button+button{border-left:1px solid #e3e5e8;font-weight:800}
+/* hack */
+#hack{background:#050505;color:#e8e8e8;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace;padding:max(18px,env(safe-area-inset-top)) max(4vw,14px) 90px}
+#term{max-width:760px;margin:0 auto}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 3px}
+.r{color:var(--red);font-weight:700}.d{color:var(--dim)}.w{color:#fff;font-weight:700}.g{color:#4ade80}
+.cur::after{content:"▌";animation:bl 1s steps(1) infinite;color:var(--red)}
+@keyframes bl{50%{opacity:0}}
+.bar{height:12px;border:1px solid var(--red);margin:6px 0 2px;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--red);width:0}
-#flash{position:fixed;inset:0;background:var(--red);opacity:0;pointer-events:none}
-body.glitch #term{animation:g .12s steps(2) infinite}
+#flash{position:fixed;inset:0;background:var(--red);opacity:0;pointer-events:none;z-index:5}
+.glitch #term{animation:g .12s steps(2) infinite}
 @keyframes g{0%{transform:translate(2px,-1px)}50%{transform:translate(-3px,2px)}100%{transform:translate(1px,1px)}}
-#skull{font-size:11px;line-height:1.1;color:var(--red);margin:6px 0 14px}
-#reveal{display:none;min-height:100vh;background:#050505;color:#e8e8e8;padding:0 0 40px}
-#kc{background:var(--red);color:#fff;text-align:center;padding:clamp(30px,8vw,60px) 18px clamp(34px,8vw,60px);font-family:Inter,system-ui,sans-serif}
+.big{font-size:clamp(28px,9vw,46px);font-weight:800;color:var(--red);line-height:1.05;margin:16px 0 8px}
+.cnt{font-size:clamp(60px,24vw,120px);font-weight:800;color:#fff;line-height:1}
+#skip{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));background:transparent;border:1px solid #222;color:#444;font:13px "JetBrains Mono",monospace;min-height:34px;padding:0 10px;display:none;z-index:6}
+/* reveal */
+#reveal{background:#050505;color:#e8e8e8;font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;padding-bottom:40px}
+#kc{background:var(--red);color:#fff;text-align:center;padding:max(34px,env(safe-area-inset-top)) 18px 40px;font-family:Inter,system-ui,sans-serif}
 #kc svg{width:clamp(70px,22vw,110px);height:auto;display:block;margin:0 auto 18px}
 #kc h1{margin:0 auto;max-width:520px;font-weight:800;text-transform:uppercase;line-height:1.02;font-size:clamp(34px,11vw,64px);letter-spacing:.5px}
-#kc h1 span{display:block}
-#kc h1 .s{font-size:.45em;margin:.35em 0;letter-spacing:2px}
+#kc h1 span{display:block}#kc h1 .s{font-size:.45em;margin:.35em 0;letter-spacing:2px}
 #rest{max-width:640px;margin:0 auto;padding:26px max(4vw,16px) 0}
-#reveal p{margin:0 0 12px}
-.tip{margin:0 0 8px;padding-left:2.2em;text-indent:-2.2em;overflow-wrap:anywhere}
-button{font:700 15px "JetBrains Mono",monospace;min-height:44px;padding:0 18px;border:1px solid var(--red);background:transparent;color:var(--red);cursor:pointer;margin-top:16px}
-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#rest p{margin:0 0 12px}
+.tip{padding-left:2.2em;text-indent:-2.2em;overflow-wrap:anywhere}
+#again{font:700 15px "JetBrains Mono",monospace;min-height:44px;padding:0 18px;border:1px solid var(--red);background:transparent;color:var(--red);cursor:pointer;margin-top:14px}
 small{display:block;color:#666;font-size:13px;margin-top:24px}
-#skip{position:fixed;right:12px;bottom:12px;background:transparent;border-color:#333;color:#666;font-size:13px;min-height:36px;padding:0 12px;margin:0}
-@media(prefers-reduced-motion:reduce){body.glitch #term{animation:none}}
+button:focus-visible{outline:2px solid #2463eb;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.glitch #term{animation:none}}
 </style>
 </head>
 <body>
+<section id="land" class="scr on">
+  <h1 id="lt"></h1>
+  <p class="sub" id="ls"></p>
+  <div class="pic">
+    <svg viewBox="0 0 300 400" aria-hidden="true"><circle cx="150" cy="120" r="55" fill="#f3c9a8"/><path d="M95 95c10-45 100-55 115 0-20-18-90-20-115 0z" fill="#1d1230"/><path d="M60 400c0-110 40-190 90-190s90 80 90 190z" fill="#ffd34d"/><path d="M150 210l-30 60h60z" fill="#e2304f"/><circle cx="210" cy="60" r="18" fill="#fff" opacity=".7"/></svg>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="lk"></span></div>
+  </div>
+  <button class="cta" id="see" type="button"></button>
+  <p class="likes" id="lv"></p>
+</section>
+<div id="dlg" role="dialog" aria-modal="true"><div class="box"><p id="dq"></p><div class="bt"><button type="button" id="no"></button><button type="button" id="yes"></button></div></div></div>
+
+<section id="hack" class="scr"><div id="term" aria-live="polite"></div></section>
 <div id="flash"></div>
-<div id="term" aria-live="polite"></div>
 <button id="skip" type="button">»</button>
-<section id="reveal">
+
+<section id="reveal" class="scr">
   <div id="kc">
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 30 40h40z" fill="#fff"/><circle cx="50" cy="4" r="5" fill="#fff"/><path d="M22 58c0-17 12-26 28-26s28 9 28 26c0 9-5 15-11 18v12H33V76c-6-3-11-9-11-18z" fill="#fff"/><circle cx="38" cy="58" r="7" fill="#ff3b3b"/><circle cx="62" cy="58" r="7" fill="#ff3b3b"/><path d="M50 66l-4 7h8z" fill="#ff3b3b"/><path d="M40 80v8M50 80v8M60 80v8" stroke="#ff3b3b" stroke-width="3"/></svg>
     <h1 id="rh"></h1>
@@ -54,95 +87,143 @@ small{display:block;color:#666;font-size:13px;margin-top:24px}
   <div id="rest">
     <p class="w" id="rp1"></p>
     <p class="d" id="rp2"></p>
+    <p class="d" id="rp3"></p>
     <p class="r" id="rt" style="margin-top:20px"></p>
     <div id="tips"></div>
     <button id="again" type="button"></button>
     <small id="foot"></small>
   </div>
 </section>
+
 <script>
 {
 const lang=(navigator.language||'fr').slice(0,2);
 const L=({nl:'nl',en:'en'})[lang]||'fr';
+const host=location.hostname||'ce site';
 const T={
-fr:{start:'Chargement du déguisement…',intr:'!! INTRUSION DÉTECTÉE !!',take:'Prise de contrôle de ton appareil',dev:'Appareil',br:'Navigateur',scr:'Écran',bat:'Batterie',lg:'Langue',tz:'Fuseau horaire',time:'Heure locale',photos:'Accès à la galerie photos',contacts:'Lecture des contacts',wa:'Copie des conversations',bank:'Recherche d\'applications bancaires',up:'Envoi des données vers le serveur',done:'TERMINÉ',own:'VOTRE TÉLÉPHONE NOUS APPARTIENT',found:'trouvé(es)',
+fr:{lt:'Mon déguisement de ce soir',ls:'Tu me reconnais ? Le costume est caché jusqu\'à ce que tu l\'ouvres.',lk:'Photo protégée',see:'Voir mon déguisement',lv:'Déjà vu par 37 collègues',
+ dq:'<b>« '+host+' » souhaite accéder à</b>ton appareil photo et à tes photos pour afficher le costume.',no:'Refuser',yes:'Autoriser',
+ init:'Initialisation',conn:'Connexion établie',pay:'Exécution du payload',priv:'Élévation des privilèges',
+ fp:'Empreinte de l\'appareil',dev:'Appareil',os:'Système',br:'Navigateur',scr:'Écran',cpu:'Processeur',ram:'Mémoire',net:'Réseau',bat:'Batterie',lg:'Langue',tz:'Fuseau horaire',time:'Heure locale',
+ photos:'Copie de la galerie',contacts:'Lecture des contacts',msgs:'Extraction des conversations',bank:'Recherche d\'applications bancaires',sms:'Interception des SMS de validation',acc:'Comptes connectés trouvés',
+ found:'trouvé(es)',active:'ACTIVÉ',comp:'APPAREIL COMPROMIS',wipe:'Effacement des données dans',
  rh:['Keep calm','et','prends un','autre verre'],rp1:'> Rien n\'a été volé. Cette fois.',
- rp2:'Les photos, contacts et conversations étaient bidon. Par contre ton modèle de téléphone, ta batterie et ton heure, n\'importe quel site peut les lire. Un vrai QR piégé fait bien pire.',
+ rp2:'Les photos, contacts et conversations étaient bidon. Par contre ton modèle de téléphone, ta batterie, ton réseau et ton heure, n\'importe quel site peut les lire.',
+ rp3:'Et oui : « Refuser » lançait exactement la même chose qu\'« Autoriser ».',
  rt:'[!] Avant ton prochain scan :',
- tips:['[1] Lis l\'adresse avant d\'ouvrir.','[2] QR sur une affiche ou un autocollant ? Méfiance.','[3] Jamais de mot de passe ou code MFA après un scan.','[4] Un doute ? Signale-le.'],
- again:'> rejouer',foot:'Blague de la soirée du personnel. Aucune donnée collectée.'},
-nl:{start:'Vermomming laden…',intr:'!! INBRAAK GEDETECTEERD !!',take:'Overname van je toestel',dev:'Toestel',br:'Browser',scr:'Scherm',bat:'Batterij',lg:'Taal',tz:'Tijdzone',time:'Lokale tijd',photos:'Toegang tot fotogalerij',contacts:'Contacten lezen',wa:'Gesprekken kopiëren',bank:'Zoeken naar bankapps',up:'Gegevens versturen naar server',done:'KLAAR',own:'UW TELEFOON IS VAN ONS',found:'gevonden',
+ tips:['[1] Lis l\'adresse avant d\'ouvrir.','[2] QR sur une affiche ou un autocollant ? Méfiance.','[3] Une page te demande une autorisation ? Ferme-la.','[4] Jamais de mot de passe ou code MFA après un scan.'],
+ again:'> rejouer',foot:'Blague de la soirée du personnel. Aucune donnée collectée ni envoyée.'},
+nl:{lt:'Mijn verkleedkostuum van vanavond',ls:'Herken je me? Het kostuum blijft verborgen tot je het opent.',lk:'Beveiligde foto',see:'Bekijk mijn kostuum',lv:'Al bekeken door 37 collega\'s',
+ dq:'<b>"'+host+'" wil toegang tot</b>je camera en foto\'s om het kostuum te tonen.',no:'Weigeren',yes:'Toestaan',
+ init:'Initialiseren',conn:'Verbinding gemaakt',pay:'Payload uitvoeren',priv:'Rechten verhogen',
+ fp:'Vingerafdruk toestel',dev:'Toestel',os:'Systeem',br:'Browser',scr:'Scherm',cpu:'Processor',ram:'Geheugen',net:'Netwerk',bat:'Batterij',lg:'Taal',tz:'Tijdzone',time:'Lokale tijd',
+ photos:'Fotogalerij kopiëren',contacts:'Contacten lezen',msgs:'Gesprekken uitlezen',bank:'Zoeken naar bankapps',sms:'Onderscheppen van verificatie-sms\'en',acc:'Gekoppelde accounts gevonden',
+ found:'gevonden',active:'ACTIEF',comp:'TOESTEL GECOMPROMITTEERD',wipe:'Gegevens wissen over',
  rh:['Keep calm','en','neem nog','een drankje'],rp1:'> Er is niets gestolen. Deze keer.',
- rp2:'De foto\'s, contacten en gesprekken waren nep. Maar je toestel, batterij en tijd kan elke website lezen. Een echte valse QR-code doet veel erger.',
+ rp2:'De foto\'s, contacten en gesprekken waren nep. Maar je toestel, batterij, netwerk en tijd kan elke website lezen.',
+ rp3:'En ja: "Weigeren" deed precies hetzelfde als "Toestaan".',
  rt:'[!] Voor je volgende scan:',
- tips:['[1] Lees het adres voor je opent.','[2] QR op een affiche of sticker? Wantrouwen.','[3] Nooit een wachtwoord of MFA-code na een scan.','[4] Twijfel? Meld het.'],
- again:'> opnieuw',foot:'Grap voor het personeelsfeest. Geen gegevens verzameld.'},
-en:{start:'Loading costume…',intr:'!! INTRUSION DETECTED !!',take:'Taking control of your device',dev:'Device',br:'Browser',scr:'Screen',bat:'Battery',lg:'Language',tz:'Time zone',time:'Local time',photos:'Accessing photo gallery',contacts:'Reading contacts',wa:'Copying conversations',bank:'Searching for banking apps',up:'Uploading data to server',done:'DONE',own:'YOUR PHONE BELONGS TO US',found:'found',
+ tips:['[1] Lees het adres voor je opent.','[2] QR op een affiche of sticker? Wantrouwen.','[3] Vraagt een pagina toestemming? Sluit ze.','[4] Nooit een wachtwoord of MFA-code na een scan.'],
+ again:'> opnieuw',foot:'Grap voor het personeelsfeest. Geen gegevens verzameld of verstuurd.'},
+en:{lt:'My costume for tonight',ls:'Do you recognise me? The costume stays hidden until you open it.',lk:'Protected photo',see:'See my costume',lv:'Already viewed by 37 colleagues',
+ dq:'<b>"'+host+'" wants to access</b>your camera and photos to show the costume.',no:'Deny',yes:'Allow',
+ init:'Initialising',conn:'Connection established',pay:'Running payload',priv:'Escalating privileges',
+ fp:'Device fingerprint',dev:'Device',os:'System',br:'Browser',scr:'Screen',cpu:'CPU',ram:'Memory',net:'Network',bat:'Battery',lg:'Language',tz:'Time zone',time:'Local time',
+ photos:'Copying photo gallery',contacts:'Reading contacts',msgs:'Extracting conversations',bank:'Searching for banking apps',sms:'Intercepting verification texts',acc:'Linked accounts found',
+ found:'found',active:'ACTIVE',comp:'DEVICE COMPROMISED',wipe:'Wiping data in',
  rh:['Keep calm','and','get another','drink'],rp1:'> Nothing was stolen. This time.',
- rp2:'The photos, contacts and chats were fake. But your phone model, battery and time? Any website can read those. A real rigged QR code does much worse.',
+ rp2:'The photos, contacts and chats were fake. But your phone model, battery, network and time? Any website can read those.',
+ rp3:'And yes: "Deny" did exactly the same as "Allow".',
  rt:'[!] Before your next scan:',
- tips:['[1] Read the address before opening.','[2] QR on a poster or sticker? Be suspicious.','[3] Never a password or MFA code after a scan.','[4] In doubt? Report it.'],
- again:'> replay',foot:'Staff party prank. No data collected.'}
+ tips:['[1] Read the address before opening.','[2] QR on a poster or sticker? Be suspicious.','[3] A page asks for permission? Close it.','[4] Never a password or MFA code after a scan.'],
+ again:'> replay',foot:'Staff party prank. No data collected or sent.'}
 }[L];
 document.documentElement.lang=L;
-const term=document.getElementById('term'),flash=document.getElementById('flash');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+for(const k of ['lt','ls','lk','see','lv','no','yes','rp1','rp2','rp3','rt','again','foot'])$(k).textContent=T[k];
+$('dq').innerHTML=T.dq.replace(host,esc(host));
+$('rh').innerHTML=T.rh.map((t,i)=>'<span'+(i===1?' class="s"':'')+'>'+esc(t)+'</span>').join('');
+$('tips').innerHTML=T.tips.map(t=>'<p class="tip">'+esc(t)+'</p>').join('');
+
+/* real, local-only device facts */
 const ua=navigator.userAgent;
-const dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?((ua.match(/Android [^;]+;\s*([^;)]+)/)||[])[1]||'Android'):/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows PC':'?';
+const os=/iPhone OS ([\d_]+)/.test(ua)?'iOS '+RegExp.$1.replace(/_/g,'.'):/Android ([\d.]+)/.test(ua)?'Android '+RegExp.$1:/Mac OS X/.test(ua)?'macOS':/Windows/.test(ua)?'Windows':'Linux';
+const dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?(((ua.match(/Android [^;]+;\s*([^;)]+)/)||[])[1]||'Android').replace(/ Build.*/,'')):/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'PC':'?';
 const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'?';
 let bat=null;
 try{navigator.getBattery&&navigator.getBattery().then(b=>{bat=Math.round(b.level*100)+'%'+(b.charging?' ⚡':'')}).catch(()=>{})}catch(e){}
+const facts=()=>{const c=navigator.connection||{};return [
+ [T.dev,dev],[T.os,os],[T.br,br],[T.scr,screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+'x'],
+ navigator.hardwareConcurrency?[T.cpu,navigator.hardwareConcurrency+' cores']:null,
+ navigator.deviceMemory?[T.ram,navigator.deviceMemory+' GB']:null,
+ c.effectiveType?[T.net,c.effectiveType.toUpperCase()+(c.downlink?' · '+c.downlink+' Mb/s':'')]:null,
+ bat?[T.bat,bat]:null,[T.lg,navigator.language||'?'],
+ [T.tz,Intl.DateTimeFormat().resolvedOptions().timeZone||'?'],[T.time,new Date().toLocaleTimeString()]].filter(Boolean)};
+
 const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let stop=false;
+const term=$('term'),flash=$('flash');
+let stop=false,run=0;
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0)};
 const line=(html,c)=>{const p=document.createElement('p');p.className='l '+(c||'');p.innerHTML=html;term.appendChild(p);p.scrollIntoView({block:'end'});return p};
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
-const kv=(k,v)=>line('<span class="d">&gt; '+esc(k)+'</span>'+' '.repeat(Math.max(1,16-k.length))+'<span class="w">'+esc(v)+'</span>');
-async function bar(label,ms){
-  line('<span class="r">['+'!'+']</span> '+esc(label));
-  const b=document.createElement('div');b.className='bar';b.innerHTML='<i></i>';term.appendChild(b);
-  const pc=line('0%','d');const i=b.firstChild;const t0=performance.now();
-  while(!stop){const k=Math.min(1,(performance.now()-t0)/ms);i.style.width=(k*100)+'%';pc.textContent=Math.round(k*100)+'%';if(k>=1)break;await sleep(60)}
+async function type(txt,c,speed){const p=line('',c+' cur');for(const ch of txt){if(stop)return p;p.textContent+=ch;await sleep(speed||rnd(18,45))}p.classList.remove('cur');return p}
+async function dots(label,ms,c){const p=line(esc(label),c);const n=Math.max(3,Math.round(ms/350));for(let i=0;i<n&&!stop;i++){p.textContent=label+'.'.repeat(i%4);await sleep(350)}p.innerHTML=esc(label)+' <span class="g">OK</span>'}
+async function bar(label,ms,ticker){
+ line('<span class="r">[!]</span> '+esc(label));
+ const b=document.createElement('div');b.className='bar';b.innerHTML='<i></i>';term.appendChild(b);
+ const pc=line('','d');const t0=performance.now();
+ while(!stop){const k=Math.min(1,(performance.now()-t0)/ms);const e=k;b.firstChild.style.width=(e*100)+'%';pc.textContent=Math.round(e*100)+'%'+(ticker?'  '+ticker(k):'');pc.scrollIntoView({block:'end'});if(k>=1)break;await sleep(rnd(70,180))}
 }
-async function flashIt(){flash.style.opacity=.55;await sleep(90);flash.style.opacity=0}
-async function run(){
-  stop=false;term.innerHTML='';term.style.display='block';document.getElementById('reveal').style.display='none';document.getElementById('skip').style.display='block';
-  line(esc(T.start),'d');await sleep(1400);if(stop)return;
-  await flashIt();document.body.classList.add('glitch');await sleep(300);document.body.classList.remove('glitch');
-  const sk=document.createElement('pre');sk.id='skull';sk.textContent='   _____\n  /     \\\n | () () |\n  \\  ^  /\n   |||||';term.appendChild(sk);
-  line(esc(T.intr),'r');await sleep(700);
-  line(esc(T.take)+'…','w');await sleep(900);
-  const ip=[rnd(45,212),rnd(10,250),rnd(10,250),rnd(2,250)].join('.');
-  line('connect '+ip+':'+rnd(1025,65000)+' … OK','d');await sleep(500);
-  const now=new Date();
-  const info=[[T.dev,dev],[T.br,br],[T.scr,screen.width+'×'+screen.height],[T.bat,bat||'…'],[T.lg,navigator.language||'?'],[T.tz,Intl.DateTimeFormat().resolvedOptions().timeZone||'?'],[T.time,now.toLocaleTimeString()]];
-  for(const [k,v] of info){if(stop)return;kv(k,k===T.bat?(bat||'??'):v);await sleep(380)}
-  await sleep(400);
-  for(const [lab,n] of [[T.photos,rnd(900,4200)],[T.contacts,rnd(180,640)],[T.wa,rnd(40,160)],[T.bank,rnd(1,4)]]){
-    if(stop)return;line('<span class="r">&gt;&gt;</span> '+esc(lab)+'…');await sleep(700);line('   '+n+' '+esc(T.found),'w');await sleep(350);
-  }
-  document.body.classList.add('glitch');
-  await bar(T.up+' '+ip,4200);if(stop)return;
-  document.body.classList.remove('glitch');
-  for(let k=0;k<3;k++){await flashIt();await sleep(120)}
-  line(esc(T.done),'r');
-  const b=document.createElement('div');b.className='big';b.textContent=T.own;term.appendChild(b);b.scrollIntoView({block:'end'});
-  await sleep(3200);if(stop)return;
-  show();
+const fl=async()=>{flash.style.opacity=.5;await sleep(80);flash.style.opacity=0};
+function photo(){const d=new Date(Date.now()-rnd(0,700)*864e5);const z=n=>String(n).padStart(2,'0');return 'IMG_'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(rnd(7,23))+z(rnd(0,60))+z(rnd(0,60))+'.jpg'}
+
+async function hack(){
+ const me=++run;stop=false;term.innerHTML='';show('hack');$('skip').style.display='block';
+ const alive=()=>!stop&&me===run;
+ const ip=[rnd(45,212),rnd(10,250),rnd(10,250),rnd(2,250)].join('.');
+ await dots(T.init,1800,'d');if(!alive())return;
+ await type('$ ssh -p '+rnd(2000,9000)+' root@'+ip,'d',40);await sleep(700);
+ await dots(T.conn+' '+ip,1600);if(!alive())return;
+ await dots(T.pay+' webkit_'+rnd(1000,9999)+'.bin',2600);if(!alive())return;
+ await fl();buzz(60);
+ await dots(T.priv,2200);if(!alive())return;
+ line('uid=0(root) gid=0(root)','r');await sleep(900);
+ line('');await type('── '+T.fp+' ──','w',30);
+ for(const [k,v] of facts()){if(!alive())return;await sleep(rnd(350,700));line('<span class="d">'+esc(k)+'</span>'+' '.repeat(Math.max(1,15-k.length))+'<span class="w">'+esc(v)+'</span>')}
+ await sleep(1500);line('');
+ const nP=rnd(1800,5200);
+ await bar(T.photos+' ('+nP+')',9000,k=>photo()+'  '+Math.round(k*nP)+'/'+nP);if(!alive())return;
+ await sleep(500);
+ await dots(T.contacts,1800);const nC=rnd(180,640);line('   '+nC+' '+T.found,'w');
+ for(let i=0;i<4&&alive();i++){await sleep(260);line('   +32 4'+rnd(70,99)+' •• •• '+rnd(10,99),'d')}
+ await sleep(700);
+ await bar(T.msgs+' (msgstore.db)',5000,k=>Math.round(k*rnd(30,48))+' MB');if(!alive())return;
+ await sleep(600);
+ await dots(T.bank,2000);line('   '+rnd(2,4)+' '+T.found,'w');await sleep(500);
+ await dots(T.sms,1600);line('   '+T.active,'r');buzz([80,60,80]);await sleep(800);
+ line('<span class="d">'+esc(T.acc)+':</span> <span class="w">mail, cloud, social ('+rnd(5,11)+')</span>');await sleep(1600);
+ if(!alive())return;
+ document.body.classList.add('glitch');for(let i=0;i<4;i++){await fl();await sleep(110)}buzz([200,100,200,100,400]);
+ await sleep(600);document.body.classList.remove('glitch');
+ const big=document.createElement('div');big.className='big';big.textContent=T.comp;term.appendChild(big);
+ line(esc(T.wipe),'w');const c=document.createElement('div');c.className='cnt';term.appendChild(c);c.scrollIntoView({block:'end'});
+ for(let s=10;s>0;s--){if(!alive())return;c.textContent=s;buzz(40);await sleep(1000)}
+ if(alive())reveal();
 }
-function show(){
-  stop=true;document.body.classList.remove('glitch');term.style.display='none';document.getElementById('skip').style.display='none';
-  const r=document.getElementById('reveal');r.style.display='block';window.scrollTo(0,0);
+function reveal(){stop=true;document.body.classList.remove('glitch');$('skip').style.display='none';show('reveal');try{document.querySelector('meta[name=theme-color]').content='#ff3b3b'}catch(e){}}
+function start(){
+ $('dlg').classList.remove('show');
+ try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}catch(e){}
+ try{document.querySelector('meta[name=theme-color]').content='#050505'}catch(e){}
+ hack();
 }
-document.getElementById('rh').innerHTML=T.rh.map((t,i)=>'<span'+(i===1?' class="s"':'')+'>'+esc(t)+'</span>').join('');
-document.getElementById('rp1').textContent=T.rp1;
-document.getElementById('rp2').textContent=T.rp2;
-document.getElementById('rt').textContent=T.rt;
-document.getElementById('tips').innerHTML=T.tips.map(t=>'<p class="tip">'+esc(t)+'</p>').join('');
-document.getElementById('again').textContent=T.again;
-document.getElementById('foot').textContent=T.foot;
-document.getElementById('again').addEventListener('click',run);
-document.getElementById('skip').addEventListener('click',show);
-run();
+$('see').addEventListener('click',()=>$('dlg').classList.add('show'));
+$('yes').addEventListener('click',start);
+$('no').addEventListener('click',start);
+$('skip').addEventListener('click',reveal);
+$('again').addEventListener('click',()=>{show('land')});
 }
 </script>
 </body>
